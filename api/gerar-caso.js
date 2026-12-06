@@ -1,11 +1,11 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método não permitido. Use POST.' });
   }
 
   const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
   if (!GROQ_API_KEY) {
-    return res.status(500).json({ error: 'Chave GROQ_API_KEY não configurada na Vercel.' });
+    return res.status(500).json({ error: 'Chave GROQ_API_KEY não encontrada na Vercel.' });
   }
 
   try {
@@ -14,26 +14,25 @@ export default async function handler(req, res) {
       dificuldade = 'Médio',
       crime = 'Homicídio Doloso',
       suspeitos = []
-    } = req.body;
+    } = req.body || {};
 
     if (!Array.isArray(suspeitos) || suspeitos.length < 4 || suspeitos.length > 8) {
       return res.status(400).json({ error: 'É necessário enviar entre 4 e 8 suspeitos.' });
     }
 
     const listaSuspeitosTexto = suspeitos
-      .map((s, idx) => `${idx + 1}. ID: "${s.id}" \vert{} Nome: "${s.nome}"`)
+      .map((s, idx) => `${idx + 1}. ID: "${s.id}" | Nome: "${s.nome}"`)
       .join('\n');
 
     const systemPrompt = `Você é o Diretor-Chefe de Inteligência Criminal da "Central de Investigação AJR".
-Sua missão é criar um caso criminal investigativo realista, lógico e imprevisível em Português do Brasil, estritamente em JSON válido e conciso.
+Crie um caso criminal investigativo realista e lógico em Português do Brasil, estritamente em JSON válido.
 
-REGRAS DO ROTEIRO:
-1. O culpado real DEVE ser exatamente UM dos suspeitos fornecidos. Escolha aleatoriamente.
-2. TODOS os suspeitos devem ter motivos plausíveis, segredos e contradições leves.
-3. Nos Envelopes 1 a 3, plante pistas falsas convincentes apontando para inocentes.
-4. O Envelope 4 traz o ponto de virada que derruba o álibi do culpado.
-5. O Envelope 5 traz a prova pericial definitiva.
-6. Dificuldade: "${dificuldade}".
+REGRAS:
+1. O culpado real DEVE ser exatamente UM dos suspeitos fornecidos.
+2. TODOS os suspeitos devem ter motivos e contradições leves.
+3. Envelopes 1 a 3: pistas falsas apontando para inocentes.
+4. Envelope 4: ponto de virada que derruba o álibi do culpado.
+5. Envelope 5: prova pericial definitiva.
 
 FORMATO JSON OBRIGATÓRIO:
 {
@@ -155,7 +154,8 @@ FORMATO JSON OBRIGATÓRIO:
 - Tema: ${tema}
 - Crime: ${crime}
 - Dificuldade: ${dificuldade}
-- Suspeitos (${suspeitos.length}):${listaSuspeitosTexto}
+- Suspeitos (${suspeitos.length}):
+${listaSuspeitosTexto}
 Retorne APENAS o JSON válido.`;
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -165,20 +165,21 @@ Retorne APENAS o JSON válido.`;
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'llama-3.1-8b-instant',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        temperature: 0.8,
-        max_tokens: 4500,
+        temperature: 0.7,
+        max_tokens: 4000,
         response_format: { type: 'json_object' }
       })
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const groqMsg = errorData?.error?.message || `HTTP ${response.status}`; return res.status(response.status).json({ error: `Groq: ${groqMsg}` });
+      const groqMsg = errorData?.error?.message || `HTTP ${response.status}`;
+      return res.status(response.status).json({ error: `Groq: ${groqMsg}` });
     }
 
     const data = await response.json();
@@ -186,4 +187,6 @@ Retorne APENAS o JSON válido.`;
 
     return res.status(200).json(conteudoJson);
   } catch (error) {
-    return res.status(500).json({ error: `Erro interno:
+    return res.status(500).json({ error: `Erro interno: ${error.message}` });
+  }
+};
