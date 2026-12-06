@@ -3,9 +3,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido. Use POST.' });
   }
 
-  const GROQ_API_KEY = process.env.GROQ_API_KEY;
+  const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
   if (!GROQ_API_KEY) {
-    return res.status(500).json({ error: 'Chave GROQ_API_KEY não configurada no servidor.' });
+    return res.status(500).json({ error: 'Chave GROQ_API_KEY não configurada na Vercel.' });
   }
 
   try {
@@ -21,81 +21,69 @@ export default async function handler(req, res) {
     }
 
     const listaSuspeitosTexto = suspeitos
-      .map((s, idx) => `${idx + 1}. ID: "${s.id}" | Nome: "${s.nome}"`)
+      .map((s, idx) => `${idx + 1}. ID: "${s.id}" \vert{} Nome: "${s.nome}"`)
       .join('\n');
 
-    // =========================================================================
-    // ÁREA DO SEU PROMPT PERSONALIZADO (Você poderá editar este texto depois!)
-    // =========================================================================
     const systemPrompt = `Você é o Diretor-Chefe de Inteligência Criminal da "Central de Investigação AJR".
-Sua missão é criar um caso criminal investigativo denso, realista, lógico e imprevisível em Português do Brasil, estruturado estritamente em JSON válido.
+Sua missão é criar um caso criminal investigativo realista, lógico e imprevisível em Português do Brasil, estritamente em JSON válido e conciso.
 
-REGRAS DE OURO DO ROTEIRO:
-1. O culpado real DEVE ser exatamente UM dos suspeitos fornecidos pelo usuário. Escolha aleatoriamente — nunca favoreça o primeiro ou o último da lista.
-2. TODOS os suspeitos devem ter motivos plausíveis, segredos comprometedores e contradições leves para gerar dúvida genuína nos jogadores.
-3. A solução NÃO pode ser óbvia nos Envelopes 1 e 2. Nos Envelopes 1 a 3, plante pistas falsas convincentes apontando para inocentes.
-4. O Envelope 4 deve conter o "ponto de virada" (uma contradição técnica, horário, registro digital ou laudo forense que derruba o álibi do verdadeiro culpado).
-5. O Envelope 5 traz a prova pericial definitiva (exame final, quebra de sigilo ou confissão interceptada).
-6. Adapte o nível de sutileza das pistas à dificuldade escolhida ("${dificuldade}").
-7. Inclua evidências visuais ricas simulando telas reais: chats de celular (estilo WhatsApp), postagens em redes sociais (estilo Instagram/X), registros bancários e laudos forenses.
+REGRAS DO ROTEIRO:
+1. O culpado real DEVE ser exatamente UM dos suspeitos fornecidos. Escolha aleatoriamente.
+2. TODOS os suspeitos devem ter motivos plausíveis, segredos e contradições leves.
+3. Nos Envelopes 1 a 3, plante pistas falsas convincentes apontando para inocentes.
+4. O Envelope 4 traz o ponto de virada que derruba o álibi do culpado.
+5. O Envelope 5 traz a prova pericial definitiva.
+6. Dificuldade: "${dificuldade}".
 
-FORMATO DE SAÍDA OBRIGATÓRIO (JSON EXATO, SEM MARKDOWN EXTRA):
+FORMATO JSON OBRIGATÓRIO:
 {
-  "codigoCaso": "AJR-2026-XXXX",
-  "titulo": "Título cinematográfico do caso",
+  "codigoCaso": "AJR-2026-8412",
+  "titulo": "Título do caso",
   "crime": "${crime}",
   "dificuldade": "${dificuldade}",
-  "resumoOcorrencia": "Boletim inicial detalhado da cena do crime, data, hora estimada e vítima.",
+  "resumoOcorrencia": "Boletim inicial detalhado da cena do crime, data, hora e vítima.",
   "fichasSuspeitos": [
     {
       "id": "mesmo_id_enviado",
-      "nome": "Nome do Suspeito",
+      "nome": "Nome",
       "ocupacao": "Profissão e relação com a vítima",
-      "alibiInicial": "Versão oficial declarada no primeiro depoimento",
-      "perfilPsicologico": "Traços comportamentais e histórico relevante"
+      "alibiInicial": "Álibi declarado",
+      "perfilPsicologico": "Perfil resumido"
     }
   ],
   "envelopes": [
     {
       "numero": 1,
       "titulo": "Envelope 01 — Cena do Crime e Primeiros Depoimentos",
-      "descricaoGeral": "Contextualização da abertura deste envelope.",
+      "descricaoGeral": "Contexto do envelope.",
       "documentos": [
-        {
-          "tipo": "laudo",
-          "titulo": "Relatório Preliminar da Perícia",
-          "conteudo": "Texto técnico detalhado com horários, objetos encontrados e vestígios."
-        },
-        {
-          "tipo": "depoimento",
-          "titulo": "Transcrição de Oitiva Inicial",
-          "conteudo": "Relato com detalhes que serão testados mais adiante."
-        }
+        { "tipo": "laudo", "titulo": "Relatório da Perícia", "conteudo": "Detalhes técnicos e horários." },
+        { "tipo": "depoimento", "titulo": "Depoimento Inicial", "conteudo": "Relato com detalhe importante." }
       ],
       "questionario": {
-        "pergunta": "Pergunta investigativa obrigatória sobre as contradições deste envelope",
+        "pergunta": "Pergunta sobre contradição deste envelope",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 0,
-        "explicacaoPista": "Explicação curta que aparece após o grupo responder."
+        "explicacaoPista": "Explicação curta."
       }
     },
     {
       "numero": 2,
       "titulo": "Envelope 02 — Quebra de Sigilo Telefônico",
-      "descricaoGeral": "Interceptações de mensagens extraídas dos aparelhos apreendidos.",
+      "descricaoGeral": "Mensagens interceptadas.",
       "documentos": [
         {
           "tipo": "chat",
-          "contato": "Nome do Contato / Grupo",
+          "contato": "Conversa Interceptada",
           "plataforma": "WhatsApp",
           "mensagens": [
-            { "remetente": "Nome A", "hora": "21:14", "texto": "Mensagem realista", "proprio": false },
-            { "remetente": "Nome B", "hora": "21:16", "texto": "Resposta com detalhe crucial", "proprio": true }
+            { "remetente": "Nome A", "hora": "21:14", "texto": "Mensagem 1", "proprio": false },
+            { "remetente": "Nome B", "hora": "21:16", "texto": "Mensagem 2", "proprio": true }
           ]
         }
       ],
       "questionario": {
-        "pergunta": "Pergunta analítica sobre os horários ou intenções reveladas nas mensagens",
+        "pergunta": "Pergunta sobre as mensagens",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 1,
         "explicacaoPista": "Análise da pista."
@@ -103,24 +91,20 @@ FORMATO DE SAÍDA OBRIGATÓRIO (JSON EXATO, SEM MARKDOWN EXTRA):
     },
     {
       "numero": 3,
-      "titulo": "Envelope 03 — Rastro Digital e Redes Sociais",
-      "descricaoGeral": "Postagens públicas, stories arquivados e movimentações financeiras.",
+      "titulo": "Envelope 03 — Rastro Digital e Financeiro",
+      "descricaoGeral": "Redes sociais e transações.",
       "documentos": [
         {
           "tipo": "rede_social",
-          "usuario": "@arroba_suspeito",
-          "horarioPost": "Há 2 dias · 23:40",
-          "legenda": "Texto da publicação com pista sutil no fundo ou horário",
-          "comentarios": ["@outro: Comentário suspeito"]
+          "usuario": "@suspeito",
+          "horarioPost": "23:40",
+          "legenda": "Texto da postagem com pista",
+          "comentarios": ["@outro: Comentário"]
         },
-        {
-          "tipo": "extrato",
-          "titulo": "Movimentação Bancária / PIX Suspeito",
-          "conteudo": "Detalhes de valores, destinatários e horários."
-        }
+        { "tipo": "extrato", "titulo": "Transferência PIX Suspeita", "conteudo": "Detalhes da transação." }
       ],
       "questionario": {
-        "pergunta": "Qual inconsistência digital foi detectada neste envelope?",
+        "pergunta": "Qual inconsistência digital foi detectada?",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 2,
         "explicacaoPista": "Análise da pista."
@@ -129,16 +113,12 @@ FORMATO DE SAÍDA OBRIGATÓRIO (JSON EXATO, SEM MARKDOWN EXTRA):
     {
       "numero": 4,
       "titulo": "Envelope 04 — O Ponto de Virada",
-      "descricaoGeral": "Novas evidências que desmontam o principal álibi da investigação.",
+      "descricaoGeral": "Evidência que desmonta o álibi principal.",
       "documentos": [
-        {
-          "tipo": "laudo",
-          "titulo": "Análise de Antenas ERB e Câmeras de Segurança",
-          "conteudo": "Prova técnica que contradiz o depoimento do verdadeiro culpado."
-        }
+        { "tipo": "laudo", "titulo": "Câmeras e Antenas ERB", "conteudo": "Prova que contraria o álibi do culpado." }
       ],
       "questionario": {
-        "pergunta": "Qual álibi foi oficialmente invalidado por esta prova?",
+        "pergunta": "Qual álibi foi invalidado?",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 0,
         "explicacaoPista": "Análise da pista."
@@ -147,16 +127,12 @@ FORMATO DE SAÍDA OBRIGATÓRIO (JSON EXATO, SEM MARKDOWN EXTRA):
     {
       "numero": 5,
       "titulo": "Envelope 05 — Laudo Pericial Conclusivo",
-      "descricaoGeral": "Material final antes da emissão do Mandado de Prisão.",
+      "descricaoGeral": "Prova final.",
       "documentos": [
-        {
-          "tipo": "laudo",
-          "titulo": "Perícia Final de DNA / Balística / Digital",
-          "conteudo": "Evidência irrefutável conectando o culpado à cena ou instrumento do crime."
-        }
+        { "tipo": "laudo", "titulo": "Perícia Definitiva", "conteudo": "Evidência irrefutável contra o culpado." }
       ],
       "questionario": {
-        "pergunta": "Qual elemento conecta definitivamente o autor ao crime?",
+        "pergunta": "Qual elemento liga definitivamente o culpado ao crime?",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 3,
         "explicacaoPista": "Análise final."
@@ -166,30 +142,21 @@ FORMATO DE SAÍDA OBRIGATÓRIO (JSON EXATO, SEM MARKDOWN EXTRA):
   "solucao": {
     "culpadoId": "id_exato_do_culpado",
     "culpadoNome": "Nome exato do culpado",
-    "motivacao": "Explicação profunda do porquê o culpado cometeu o crime.",
-    "dinamicaCrime": "Passo a passo cronológico de como o crime foi executado e como tentou encobrir.",
-    "pistasChave": [
-      "Pista decisiva 1 (Envelope X)",
-      "Pista decisiva 2 (Envelope Y)",
-      "Pista decisiva 3 (Envelope Z)"
-    ],
+    "motivacao": "Motivação completa.",
+    "dinamicaCrime": "Como o crime ocorreu.",
+    "pistasChave": ["Pista 1", "Pista 2", "Pista 3"],
     "porQueInocentes": [
-      {
-        "nome": "Nome de cada suspeito inocente",
-        "explicacao": "Por que parecia suspeito e o que prova sua inocência."
-      }
+      { "nome": "Nome inocente", "explicacao": "Por que é inocente." }
     ]
   }
 }`;
 
-    const userPrompt = `Crie agora um caso criminal completo para a Central de Investigação AJR com os seguintes parâmetros:
-- Tema / Cenário: ${tema}
-- Natureza do Crime: ${crime}
-- Nível de Dificuldade: ${dificuldade}
-- Suspeitos Cadastrados (${suspeitos.length} pessoas):
-${listaSuspeitosTexto}
-
-Garanta que todos os ${suspeitos.length} suspeitos participem ativamente da trama, apareçam nos documentos/chats e tenham suas fichas preenchidas. Retorne APENAS o JSON.`;
+    const userPrompt = `Crie um caso criminal completo para a Central de Investigação AJR:
+- Tema: ${tema}
+- Crime: ${crime}
+- Dificuldade: ${dificuldade}
+- Suspeitos (${suspeitos.length}):${listaSuspeitosTexto}
+Retorne APENAS o JSON válido.`;
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -203,16 +170,15 @@ Garanta que todos os ${suspeitos.length} suspeitos participem ativamente da tram
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        temperature: 0.85,
-        max_tokens: 7500,
+        temperature: 0.8,
+        max_tokens: 4500,
         response_format: { type: 'json_object' }
       })
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Erro Groq:', errorText);
-      return res.status(response.status).json({ error: 'Falha na geração do caso pela IA.', detalhes: errorText });
+      const errorData = await response.json().catch(() => ({}));
+      const groqMsg = errorData?.error?.message || `HTTP ${response.status}`; return res.status(response.status).json({ error: `Groq: ${groqMsg}` });
     }
 
     const data = await response.json();
@@ -220,7 +186,4 @@ Garanta que todos os ${suspeitos.length} suspeitos participem ativamente da tram
 
     return res.status(200).json(conteudoJson);
   } catch (error) {
-    console.error('Erro interno:', error);
-    return res.status(500).json({ error: 'Erro interno ao processar o dossiê criminal.' });
-  }
-}
+    return res.status(500).json({ error: `Erro interno:
