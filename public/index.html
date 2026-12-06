@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central de Investigação AJR — Divisão Criminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- CABEÇALHO GLOBAL -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-classified">CONFIDENCIAL // AJR</span>
+      <h1>CENTRAL DE INVESTIGAÇÃO AJR</h1>
+    </div>
+    <div id="header-room-info" class="room-pill hidden">
+      <span>SALA: <strong id="display-room-code">------</strong></span>
+      <button id="btn-copy-code" class="btn-icon" title="Copiar código da sala">📋</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TELA 1: ENTRADA / LOGIN RÁPIDO -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <p class="mono-tag">SISTEMA DE INTELIGÊNCIA CRIMINAL MULTIPLAYER</p>
+        <h2>Terminal de Acesso Investigativo</h2>
+        <p class="subtitle">Identifique-se para abrir uma nova operação ou ingressar em uma força-tarefa ativa.</p>
+
+        <div class="form-group">
+          <label for="input-player-name">Codinome / Nome do Agente</label>
+          <input type="text" id="input-player-name" placeholder="Ex: Detetive Silva" maxlength="24" />
+        </div>
+
+        <div class="grid-2">
+          <div class="action-box">
+            <h3>Nova Operação</h3>
+            <p>Crie uma sala como Chefe de Investigação, cadastre os suspeitos e gere um caso inédito com IA.</p>
+            <button id="btn-create-room" class="btn btn-primary">Criar Sala de Investigação</button>
+          </div>
+
+          <div class="action-box">
+            <h3>Ingressar em Sala</h3>
+            <p>Possui um código de acesso de 6 caracteres enviado pelo anfitrião?</p>
+            <div class="join-row">
+              <input type="text" id="input-room-code" placeholder="EX: AJR92X" maxlength="6" />
+              <button id="btn-join-room" class="btn btn-secondary">Entrar</button>
+            </div>
+          </div>
+        </div>
+        <p id="home-error" class="error-msg"></p>
+      </div>
+    </section>
+
+    <!-- TELA 2: LOBBY & CONFIGURAÇÃO DO CASO -->
+    <section id="view-lobby" class="view hidden">
+      <div class="lobby-layout">
+        <!-- Coluna Esquerda: Agentes Conectados -->
+        <aside class="panel">
+          <div class="panel-header">
+            <h3>Agentes na Sala</h3>
+            <span id="player-count-badge" class="badge">1 agente</span>
+          </div>
+          <ul id="lobby-players-list" class="players-list"></ul>
+          <div class="share-box">
+            <p>Compartilhe o código abaixo com sua equipe:</p>
+            <div class="code-display" id="lobby-big-code">------</div>
+          </div>
+        </aside>
+
+        <!-- Coluna Direita: Parâmetros do Caso (Anfitrião) ou Aguardando -->
+        <div class="panel">
+          <div id="host-config-area">
+            <div class="panel-header">
+              <h3>Parâmetros do Novo Dossiê</h3>
+              <span class="mono-tag">MODO ANFITRIÃO</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="select-theme">Cenário / Tema</label>
+                <select id="select-theme">
+                  <option value="Mistério Urbano Contemporâneo">Mistério Urbano Contemporâneo</option>
+                  <option value="Mansão Isolada e Herança">Mansão Isolada e Herança</option>
+                  <option value="Corporativo e Espionagem Tech">Corporativo e Espionagem Tech</option>
+                  <option value="Bastidores da Fama e Cinema">Bastidores da Fama e Cinema</option>
+                  <option value="Crime em Cidade Litorânea">Crime em Cidade Litorânea</option>
+                  <option value="Universidade e Sociedade Secreta">Universidade e Sociedade Secreta</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="select-crime">Natureza do Crime</label>
+                <select id="select-crime">
+                  <option value="Homicídio Doloso">Homicídio Doloso</option>
+                  <option value="Envenenamento">Envenenamento</option>
+                  <option value="Desaparecimento Misterioso">Desaparecimento Misterioso</option>
+                  <option value="Roubo Milionário e Sabotagem">Roubo Milionário e Sabotagem</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="select-difficulty">Nível de Dificuldade</label>
+                <select id="select-difficulty">
+                  <option value="Fácil">Fácil (Pistas mais diretas)</option>
+                  <option value="Médio" selected>Médio (Investigação equilibrada)</option>
+                  <option value="Difícil">Difícil (Álibis complexos e pistas sutis)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="suspects-manager">
+              <div class="panel-header">
+                <h4>Suspeitos Envolvidos (<span id="suspects-counter">4</span>/8)</h4>
+                <button type="button" id="btn-add-suspect" class="btn btn-small">+ Adicionar Suspeito</button>
+              </div>
+              <p class="hint">Insira entre 4 e 8 nomes (podem ser nomes fictícios ou de amigos da mesa). A IA sorteará o culpado secretamente.</p>
+              <div id="suspects-inputs-container" class="suspects-grid"></div>
+            </div>
+
+            <button id="btn-start-investigation" class="btn btn-primary btn-large">
+              Gerar Caso Criminal e Iniciar Investigação
+            </button>
+            <p id="lobby-error" class="error-msg"></p>
+          </div>
+
+          <div id="guest-waiting-area" class="hidden waiting-box">
+            <div class="spinner"></div>
+            <h3>Aguardando o Chefe de Investigação...</h3>
+            <p>O anfitrião está definindo os suspeitos e gerando o dossiê confidencial da ocorrência. Assim que o caso for aberto, sua tela será sincronizada automaticamente.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA DE CARREGAMENTO DA IA -->
+    <section id="view-loading" class="view hidden">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <p class="mono-tag">PROCESSANDO EVIDÊNCIAS E QUEBRAS DE SIGILO...</p>
+        <h3>A Central AJR está compilando o dossiê do caso</h3>
+        <p class="subtitle">Gerando 5 envelopes progressivos, interceptações telefônicas, postagens sociais e laudos periciais. Isso leva cerca de 5 a 10 segundos.</p>
+      </div>
+    </section>
+
+    <!-- TELA 3: MESA DE INVESTIGAÇÃO ATIVA -->
+    <section id="view-game" class="view hidden">
+      <!-- Barra de Status do Caso -->
+      <div class="case-banner">
+        <div>
+          <span id="case-code-tag" class="mono-tag">AJR-2026-0000</span>
+          <h2 id="case-title">Título do Caso</h2>
+          <p id="case-meta" class="case-meta">Crime • Dificuldade</p>
+        </div>
+        <div class="envelope-progress">
+          <span>ENVELOPE ATUAL</span>
+          <strong id="envelope-indicator">1 / 5</strong>
+        </div>
+      </div>
+
+      <!-- Boletim Inicial -->
+      <details class="briefing-box" open>
+        <summary>📄 Boletim de Ocorrência Inicial (Clique para expandir/recolher)</summary>
+        <p id="case-summary"></p>
+      </details>
+
+      <!-- Navegação de Abas -->
+      <nav class="tabs-bar">
+        <button class="tab-btn active" data-tab="tab-envelopes">📁 Envelopes & Evidências</button>
+        <button class="tab-btn" data-tab="tab-suspects">👤 Fichas dos Suspeitos</button>
+        <button class="tab-btn tab-danger" data-tab="tab-verdict">⚖️ Emitir Mandado Final</button>
+      </nav>
+
+      <div class="game-grid">
+        <!-- Área Principal das Abas -->
+        <div class="game-main">
+          <!-- ABA 1: ENVELOPES -->
+          <div id="tab-envelopes" class="tab-content active">
+            <div id="envelopes-stepper" class="stepper"></div>
+
+            <div class="panel evidence-panel">
+              <div class="panel-header">
+                <h3 id="current-env-title">Envelope 01</h3>
+                <span id="current-env-status" class="badge">Em análise</span>
+              </div>
+              <p id="current-env-desc" class="env-desc"></p>
+
+              <!-- Lista de Documentos / Chats / Redes Sociais -->
+              <div id="documents-container" class="documents-list"></div>
+
+              <!-- Questionário Obrigatório & Consenso -->
+              <div id="quiz-box" class="quiz-box">
+                <span class="mono-tag">VERIFICAÇÃO DE ANÁLISE OBRIGATÓRIA</span>
+                <h4 id="quiz-question">Pergunta do envelope</h4>
+                <div id="quiz-options" class="quiz-options"></div>
+                <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+
+                <div id="consensus-advance-box" class="consensus-box hidden">
+                  <p id="consensus-status-text">Aguardando consenso da equipe para abrir o próximo envelope...</p>
+                  <button id="btn-vote-next" class="btn btn-primary">Concordar e Avançar Envelope</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 2: SUSPEITOS -->
+          <div id="tab-suspects" class="tab-content hidden">
+            <div id="suspects-cards-grid" class="suspects-dossiers"></div>
+          </div>
+
+          <!-- ABA 3: MANDADO DE PRISÃO FINAL -->
+          <div id="tab-verdict" class="tab-content hidden">
+            <div class="panel verdict-panel">
+              <span class="mono-tag">ENCERRAMENTO DA OPERAÇÃO</span>
+              <h3>Acusação Oficial e Mandado de Prisão</h3>
+              <p>Todos os agentes devem registrar seu voto final no principal suspeito. Quando toda a equipe votar (ou o anfitrião encerrar após maioria), o caso será concluído e o relatório oficial será revelado.</p>
+
+              <div id="verdict-suspects-list" class="verdict-grid"></div>
+
+              <div class="verdict-status-bar">
+                <p id="verdict-votes-status">Votos registrados: 0 / 0</p>
+                <button id="btn-finalize-case" class="btn btn-danger hidden">Encerrar Caso e Revelar Verdade</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Lateral: Chat da Força-Tarefa -->
+        <aside class="panel chat-panel">
+          <div class="panel-header">
+            <h3>Canal da Equipe</h3>
+            <span class="badge-live">● AO VIVO</span>
+          </div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" placeholder="Compartilhe teorias com a equipe..." maxlength="280" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Enviar</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TELA 4: RELATÓRIO ANALÍTICO FINAL -->
+    <section id="view-report" class="view hidden">
+      <div class="report-card">
+        <div id="report-result-banner" class="result-banner">
+          <span class="mono-tag">DOSSIÊ ENCERRADO</span>
+          <h2 id="report-headline">RESULTADO DA OPERAÇÃO</h2>
+          <p id="report-subheadline"></p>
+        </div>
+
+        <div class="report-section">
+          <h3>🎯 O Verdadeiro Culpado e a Motivação</h3>
+          <p><strong id="report-culprit-name"></strong></p>
+          <p id="report-motivation"></p>
+        </div>
+
+        <div class="report-section">
+          <h3>🔍 Dinâmica Completa do Crime</h3>
+          <p id="report-dynamics"></p>
+        </div>
+
+        <div class="report-section">
+          <h3>📌 Provas Decisivas Ignoradas ou Confirmadas</h3>
+          <ul id="report-key-clues" class="clues-list"></ul>
+        </div>
+
+        <div class="report-section">
+          <h3>⚖️ Situação dos Demais Suspeitos (Inocentes)</h3>
+          <div id="report-innocents" class="innocents-list"></div>
+        </div>
+
+        <div class="report-section">
+          <h3>📊 Desempenho dos Agentes</h3>
+          <div id="report-scoreboard" class="scoreboard"></div>
+        </div>
+
+        <div class="report-actions">
+          <button id="btn-back-lobby" class="btn btn-primary">Voltar para a Sala e Iniciar Novo Caso</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/lobby.js"></script>
+</body>
+</html>
