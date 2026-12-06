@@ -20,6 +20,34 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'É necessário enviar entre 4 e 8 suspeitos.' });
     }
 
+    // 1. Descobre automaticamente qual modelo de texto está ativo na sua chave Groq
+    const modelsRes = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` }
+    });
+
+    if (!modelsRes.ok) {
+      const errData = await modelsRes.json().catch(() => ({}));
+      return res.status(modelsRes.status).json({
+        error: `Groq (Modelos): ${errData?.error?.message || `HTTP ${modelsRes.status}`}`
+      });
+    }
+
+    const modelsData = await modelsRes.json();
+    const modelosDisponiveis = (modelsData.data || [])
+      .map(m => m.id)
+      .filter(id => !/whisper|tts|guard|embed|vision|playai|orpheus|compound/i.test(id));
+
+    if (modelosDisponiveis.length === 0) {
+      return res.status(400).json({
+        error: 'Nenhum modelo de texto disponível na sua conta Groq. Verifique suas permissões em console.groq.com.'
+      });
+    }
+
+    // Prioriza modelos mais rápidos/modernos disponíveis na conta
+    const modeloEscolhido =
+      modelosDisponiveis.find(id => /llama-4|llama-3\.3|llama-3\.1|qwen|gpt-oss/i.test(id)) ||
+      modelosDisponiveis[0];
+
     const listaSuspeitosTexto = suspeitos
       .map((s, idx) => `${idx + 1}. ID: "${s.id}" | Nome: "${s.nome}"`)
       .join('\n');
@@ -165,7 +193,7 @@ Retorne APENAS o JSON válido.`;
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
+        model: modeloEscolhido,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
@@ -179,7 +207,7 @@ Retorne APENAS o JSON válido.`;
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const groqMsg = errorData?.error?.message || `HTTP ${response.status}`;
-      return res.status(response.status).json({ error: `Groq: ${groqMsg}` });
+      return res.status(response.status).json({ error: `Groq (${modeloEscolhido}): ${groqMsg}` });
     }
 
     const data = await response.json();
