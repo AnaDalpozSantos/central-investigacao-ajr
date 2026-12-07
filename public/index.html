@@ -3,60 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07080b" />
   <title>Central de Investigação AJR — Divisão Criminal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <!-- SPRITE DE ÍCONES (ilustrações originais, sem dependências externas) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-detective" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="30" rx="34" ry="7" fill="currentColor" />
+        <path d="M32 30c0-17 8-24 18-24s18 7 18 24z" fill="currentColor" />
+        <circle cx="50" cy="54" r="15" fill="currentColor" />
+        <path d="M12 100c0-28 14-40 38-40s38 12 38 40z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 48 48">
+        <circle cx="18" cy="17" r="6" />
+        <path d="M6 40c0-8 5-13 12-13s12 5 12 13" />
+        <circle cx="34" cy="19" r="5" />
+        <path d="M33 28c6 0 10 4 10 11" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 48 48">
+        <rect x="9" y="6" width="30" height="36" rx="2" />
+        <path d="M16 16h16M16 24h16M16 32h9" />
+      </symbol>
+      <symbol id="i-envelope" viewBox="0 0 48 48">
+        <rect x="5" y="11" width="38" height="27" rx="2" />
+        <path d="M5 13l19 15 19-15" />
+      </symbol>
+      <symbol id="i-scale" viewBox="0 0 48 48">
+        <path d="M24 8v32M14 40h20M10 14h28" />
+        <path d="M10 14l-6 14a6 6 0 0 0 12 0zM38 14l-6 14a6 6 0 0 0 12 0z" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 48 48">
+        <path d="M5 10h14l4 5h20v24H5z" />
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- CABEÇALHO GLOBAL -->
   <header class="topbar">
     <div class="brand">
+      <span class="logo-box">AJR</span>
+      <div class="brand-text">
+        <h1>CENTRAL DE INVESTIGAÇÃO</h1>
+        <small>DIVISÃO CRIMINAL</small>
+      </div>
       <span class="badge-classified">CONFIDENCIAL // AJR</span>
-      <h1>CENTRAL DE INVESTIGAÇÃO AJR</h1>
     </div>
-    <div id="header-room-info" class="room-pill hidden">
-      <span>SALA: <strong id="display-room-code">------</strong></span>
-      <button id="btn-copy-code" class="btn-icon" title="Copiar código da sala">📋</button>
+    <div class="topbar-right">
+      <span class="sys-status"><i class="dot-live"></i> SISTEMA ONLINE</span>
+      <div id="header-room-info" class="room-pill hidden">
+        <span>SALA: <strong id="display-room-code">------</strong></span>
+        <button id="btn-copy-code" class="btn-icon" title="Copiar código da sala">COPIAR</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
     <!-- TELA 1: ENTRADA / LOGIN RÁPIDO -->
     <section id="view-home" class="view active">
-      <div class="hero-card">
-        <p class="mono-tag">SISTEMA DE INTELIGÊNCIA CRIMINAL MULTIPLAYER</p>
-        <h2>Terminal de Acesso Investigativo</h2>
-        <p class="subtitle">Identifique-se para abrir uma nova operação ou ingressar em uma força-tarefa ativa.</p>
-
-        <div class="form-group">
-          <label for="input-player-name">Codinome / Nome do Agente</label>
-          <input type="text" id="input-player-name" placeholder="Ex: Detetive Silva" maxlength="24" />
+      <div class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <ellipse cx="100" cy="130" rx="14" ry="22" stroke-dasharray="40 6 18 5" />
+            <ellipse cx="100" cy="130" rx="28" ry="42" stroke-dasharray="90 8 40 7 20 5" stroke-dashoffset="12" />
+            <ellipse cx="100" cy="130" rx="42" ry="62" stroke-dasharray="120 10 60 8 30 6" stroke-dashoffset="30" />
+            <ellipse cx="100" cy="130" rx="56" ry="82" stroke-dasharray="150 12 80 9 40 7" stroke-dashoffset="8" />
+            <ellipse cx="100" cy="130" rx="70" ry="102" stroke-dasharray="190 14 90 10 50 8" stroke-dashoffset="45" />
+            <ellipse cx="100" cy="130" rx="84" ry="120" stroke-dasharray="230 16 120 12 60 9" stroke-dashoffset="20" />
+            <ellipse cx="100" cy="130" rx="95" ry="128" stroke-dasharray="260 18 130 14" stroke-dashoffset="60" />
+          </svg>
         </div>
 
-        <div class="grid-2">
-          <div class="action-box">
-            <h3>Nova Operação</h3>
-            <p>Crie uma sala como Chefe de Investigação, cadastre os suspeitos e gere um caso inédito com IA.</p>
-            <button id="btn-create-room" class="btn btn-primary">Criar Sala de Investigação</button>
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="rule"></span>Sistema de inteligência criminal multiplayer</p>
+          <h2 class="hero-title">Um crime.<br /><em>Cinco</em> envelopes.<br />Um culpado.</h2>
+          <p class="hero-sub">Reúna sua equipe, abra o dossiê inédito gerado pela IA e descubra quem está mentindo — antes que o culpado escape.</p>
+
+          <div class="hero-stats">
+            <div><strong>5</strong><span>Envelopes progressivos</span></div>
+            <div><strong>4–8</strong><span>Suspeitos por caso</span></div>
+            <div><strong>1</strong><span>Culpado entre eles</span></div>
           </div>
 
-          <div class="action-box">
-            <h3>Ingressar em Sala</h3>
-            <p>Possui um código de acesso de 6 caracteres enviado pelo anfitrião?</p>
-            <div class="join-row">
-              <input type="text" id="input-room-code" placeholder="EX: AJR92X" maxlength="6" />
-              <button id="btn-join-room" class="btn btn-secondary">Entrar</button>
+          <p class="hero-note">Álibis mentem. Horários não.</p>
+        </div>
+
+        <div class="access-card" id="terminal-acesso">
+          <div class="access-head">
+            <span class="mono-tag">Terminal de Acesso Investigativo</span>
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <h3>Identifique-se, agente</h3>
+          <p class="subtitle">Identifique-se para abrir uma nova operação ou ingressar em uma força-tarefa ativa.</p>
+
+          <div class="form-group">
+            <label for="input-player-name">Codinome / Nome do Agente</label>
+            <input type="text" id="input-player-name" placeholder="Ex: Detetive Silva" maxlength="24" />
+          </div>
+
+          <div class="grid-2">
+            <div class="action-box">
+              <div>
+                <h3>Nova Operação</h3>
+                <p>Crie uma sala como Chefe de Investigação, cadastre os suspeitos e gere um caso inédito com IA.</p>
+              </div>
+              <button id="btn-create-room" class="btn btn-primary">Criar Sala de Investigação</button>
+            </div>
+
+            <div class="action-box">
+              <div>
+                <h3>Ingressar em Sala</h3>
+                <p>Possui um código de acesso de 6 caracteres enviado pelo anfitrião?</p>
+              </div>
+              <div class="join-row">
+                <input type="text" id="input-room-code" placeholder="EX: AJR92X" maxlength="6" />
+                <button id="btn-join-room" class="btn btn-secondary">Entrar</button>
+              </div>
             </div>
           </div>
+          <p id="home-error" class="error-msg"></p>
         </div>
-        <p id="home-error" class="error-msg"></p>
       </div>
+
+      <!-- FITA DE ISOLAMENTO -->
+      <div class="tape" aria-hidden="true">
+        <div class="tape-track">
+          <div class="tape-group">
+            <span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span>
+          </div>
+          <div class="tape-group">
+            <span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span><span>CENA DO CRIME ✦ NÃO ULTRAPASSE ✦</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMO FUNCIONA -->
+      <section class="band">
+        <div class="band-head">
+          <div>
+            <p class="eyebrow"><span class="rule"></span>Procedimento operacional</p>
+            <h3>Como funciona a operação</h3>
+          </div>
+          <p class="band-lead">Da abertura da sala ao mandado final, a equipe investiga em tempo real, na mesma tela.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <svg class="step-ico ico" aria-hidden="true"><use href="#i-users" /></svg>
+            <h4>Reúna a equipe</h4>
+            <p>Crie a sala e compartilhe o código de 6 caracteres. Todos entram e se sincronizam ao vivo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <svg class="step-ico ico" aria-hidden="true"><use href="#i-list" /></svg>
+            <h4>Escale os suspeitos</h4>
+            <p>Cadastre de 4 a 8 nomes, de amigos ou fictícios. A IA sorteia o culpado em segredo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <svg class="step-ico ico" aria-hidden="true"><use href="#i-envelope" /></svg>
+            <h4>Abra os envelopes</h4>
+            <p>Conversas de celular, posts, extratos e laudos. Cada envelope pede uma análise e o consenso do grupo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">04</span>
+            <svg class="step-ico ico" aria-hidden="true"><use href="#i-scale" /></svg>
+            <h4>Emita o mandado</h4>
+            <p>Votem no culpado. Acertaram, caso resolvido. Erraram, o verdadeiro autor escapa.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ARQUIVO CONFIDENCIAL (EXEMPLO DE DOSSIÊ) -->
+      <section class="band feature">
+        <div class="sample-dossier" aria-hidden="true">
+          <div class="sd-top">
+            <span>CASO Nº AJR-2026-<span class="redact">xxxx</span></span>
+            <span class="stamp stamp-sm">CONFIDENCIAL</span>
+          </div>
+          <div class="sd-body">
+            <div class="sd-photo"><svg><use href="#i-detective" /></svg></div>
+            <dl class="sd-fields">
+              <div><dt>STATUS</dt><dd>EM ABERTO</dd></div>
+              <div><dt>LOCAL</dt><dd><span class="redact">xxxxxxxxxx</span></dd></div>
+              <div><dt>VÍTIMA</dt><dd><span class="redact">xxxxxxxxxxxx</span></dd></div>
+              <div><dt>NATUREZA</dt><dd>HOMICÍDIO</dd></div>
+            </dl>
+          </div>
+          <p class="sd-text">
+            Na noite de <span class="redact">xxxxxxxx</span>, a vítima foi encontrada
+            <span class="redact">xxxxxxxxxxxxxxxxxxxx</span>. O álibi de
+            <span class="redact">xxxxxxxxxxx</span> não confere com o registro de
+            <span class="redact">xxxxxxxxxxxxxx</span>. Todos os suspeitos
+            <span class="redact">xxxxxxxxxxxxxxxxx</span> mentiram em algum ponto.
+          </p>
+          <p class="sd-text">
+            <span class="redact">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span><br />
+            <span class="redact">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span>
+          </p>
+        </div>
+
+        <div class="feature-copy">
+          <p class="eyebrow"><span class="rule"></span>Caso em destaque</p>
+          <h3>Cada caso é inédito.<br />Cada detalhe importa.</h3>
+          <p>A IA monta um dossiê completo em torno dos seus suspeitos. Os envelopes se abrem em ordem, com pistas falsas, uma virada e uma prova final.</p>
+          <ul class="evidence-types">
+            <li><span>01</span> Conversas de celular interceptadas</li>
+            <li><span>02</span> Postagens e rastros em redes sociais</li>
+            <li><span>03</span> Extratos bancários e movimentações PIX</li>
+            <li><span>04</span> Laudos periciais, antenas ERB e câmeras</li>
+          </ul>
+          <a href="#terminal-acesso" class="btn btn-secondary">Abrir minha operação</a>
+        </div>
+      </section>
+
+      <!-- QUADRO DE INVESTIGAÇÃO -->
+      <section class="band">
+        <figure class="board">
+          <svg viewBox="0 0 700 380" role="img" aria-label="Quadro de investigação com fotos de suspeitos ligadas por fios vermelhos">
+            <defs>
+              <pattern id="board-tex" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#101216" />
+                <circle cx="2" cy="2" r=".8" fill="#1a1d23" />
+                <circle cx="6" cy="6" r=".7" fill="#15171c" />
+              </pattern>
+              <filter id="board-shadow" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".6" />
+              </filter>
+              <g id="board-pin">
+                <circle r="6.5" fill="#c8102e" />
+                <circle cx="-2" cy="-2" r="2" fill="#ff9aa7" />
+              </g>
+            </defs>
+
+            <rect width="700" height="380" fill="url(#board-tex)" />
+
+            <!-- fios vermelhos -->
+            <g stroke="#c8102e" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9">
+              <path d="M140 48 L350 36 L560 52" />
+              <path d="M140 48 L190 282" />
+              <path d="M560 52 L520 288" />
+              <path d="M350 36 L350 270" />
+              <path d="M140 48 L350 270" />
+              <path d="M560 52 L350 270" />
+              <path d="M190 282 L350 270 L520 288" />
+            </g>
+
+            <!-- polaroids -->
+            <g transform="translate(140 48) rotate(-4)" filter="url(#board-shadow)">
+              <rect x="-68" y="0" width="136" height="168" fill="#e8dfc8" />
+              <rect x="-58" y="14" width="116" height="116" fill="#26251f" />
+              <use href="#i-detective" x="-40" y="30" width="80" height="80" style="color:#6e6757" />
+              <text x="0" y="154" text-anchor="middle" font-family="'Special Elite', monospace" font-size="13" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#1d1812">SUSPEITO 01</text>
+            </g>
+            <g transform="translate(350 36) rotate(2)" filter="url(#board-shadow)">
+              <rect x="-68" y="0" width="136" height="168" fill="#e8dfc8" />
+              <rect x="-58" y="14" width="116" height="116" fill="#26251f" />
+              <use href="#i-detective" x="-40" y="30" width="80" height="80" style="color:#6e6757" />
+              <text x="0" y="154" text-anchor="middle" font-family="'Special Elite', monospace" font-size="13" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#1d1812">SUSPEITO 02</text>
+            </g>
+            <g transform="translate(560 52) rotate(-3)" filter="url(#board-shadow)">
+              <rect x="-68" y="0" width="136" height="168" fill="#e8dfc8" />
+              <rect x="-58" y="14" width="116" height="116" fill="#26251f" />
+              <use href="#i-detective" x="-40" y="30" width="80" height="80" style="color:#6e6757" />
+              <text x="0" y="154" text-anchor="middle" font-family="'Special Elite', monospace" font-size="13" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#1d1812">SUSPEITO 03</text>
+              <ellipse cx="0" cy="70" rx="64" ry="66" fill="none" stroke="#c8102e" stroke-width="3" stroke-dasharray="320 40" transform="rotate(-8)" />
+            </g>
+
+            <!-- anotações -->
+            <g transform="translate(190 282) rotate(5)" filter="url(#board-shadow)">
+              <rect x="-62" y="0" width="124" height="76" fill="#e3a63c" />
+              <text x="0" y="34" text-anchor="middle" font-family="'Caveat', cursive" font-size="26" font-weight="700" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#1d1812">álibi furado?</text>
+              <text x="0" y="60" text-anchor="middle" font-family="'Caveat', cursive" font-size="19" font-weight="500" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#1d1812">conferir 23:14</text>
+            </g>
+            <g transform="translate(350 270) rotate(-2)" filter="url(#board-shadow)">
+              <rect x="-72" y="0" width="144" height="92" fill="#e8dfc8" />
+              <text x="0" y="26" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" letter-spacing="2" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#6b3a2c">ÚLTIMA MENSAGEM</text>
+              <text x="0" y="68" text-anchor="middle" font-family="'Bebas Neue', Impact, sans-serif" font-size="44" letter-spacing="3" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#c8102e">23:14</text>
+            </g>
+            <g transform="translate(520 288) rotate(-6)" filter="url(#board-shadow)">
+              <rect x="-62" y="0" width="124" height="70" fill="#e8dfc8" />
+              <text x="0" y="40" text-anchor="middle" font-family="'Caveat', cursive" font-size="27" font-weight="700" textLength="102" lengthAdjust="spacingAndGlyphs" fill="#1d1812">quem mentiu?</text>
+            </g>
+
+            <!-- alfinetes -->
+            <use href="#board-pin" x="140" y="48" />
+            <use href="#board-pin" x="350" y="36" />
+            <use href="#board-pin" x="560" y="52" />
+            <use href="#board-pin" x="190" y="282" />
+            <use href="#board-pin" x="350" y="270" />
+            <use href="#board-pin" x="520" y="288" />
+          </svg>
+          <figcaption><span class="mono-tag">Quadro de investigação</span> Ligue os pontos antes que o último envelope seja aberto.</figcaption>
+        </figure>
+      </section>
     </section>
 
     <!-- TELA 2: LOBBY & CONFIGURAÇÃO DO CASO -->
     <section id="view-lobby" class="view hidden">
+      <div class="lobby-banner">
+        <div>
+          <span class="mono-tag">Operação em preparação</span>
+          <h2>Sala de Operações</h2>
+        </div>
+        <span class="stamp" aria-hidden="true">ABERTA</span>
+      </div>
+
       <div class="lobby-layout">
         <!-- Coluna Esquerda: Agentes Conectados -->
         <aside class="panel">
@@ -139,7 +397,16 @@
     <!-- TELA DE CARREGAMENTO DA IA -->
     <section id="view-loading" class="view hidden">
       <div class="loading-card">
-        <div class="spinner"></div>
+        <div class="scanner" aria-hidden="true">
+          <svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <ellipse cx="100" cy="130" rx="14" ry="22" stroke-dasharray="40 6 18 5" />
+            <ellipse cx="100" cy="130" rx="28" ry="42" stroke-dasharray="90 8 40 7 20 5" stroke-dashoffset="12" />
+            <ellipse cx="100" cy="130" rx="42" ry="62" stroke-dasharray="120 10 60 8 30 6" stroke-dashoffset="30" />
+            <ellipse cx="100" cy="130" rx="56" ry="82" stroke-dasharray="150 12 80 9 40 7" stroke-dashoffset="8" />
+            <ellipse cx="100" cy="130" rx="70" ry="102" stroke-dasharray="190 14 90 10 50 8" stroke-dashoffset="45" />
+            <ellipse cx="100" cy="130" rx="84" ry="120" stroke-dasharray="230 16 120 12 60 9" stroke-dashoffset="20" />
+          </svg>
+        </div>
         <p class="mono-tag">PROCESSANDO EVIDÊNCIAS E QUEBRAS DE SIGILO...</p>
         <h3>A Central AJR está compilando o dossiê do caso</h3>
         <p class="subtitle">Gerando 5 envelopes progressivos, interceptações telefônicas, postagens sociais e laudos periciais. Isso leva cerca de 5 a 10 segundos.</p>
@@ -155,6 +422,7 @@
           <h2 id="case-title">Título do Caso</h2>
           <p id="case-meta" class="case-meta">Crime • Dificuldade</p>
         </div>
+        <span class="stamp stamp-banner" aria-hidden="true">CASO ABERTO</span>
         <div class="envelope-progress">
           <span>ENVELOPE ATUAL</span>
           <strong id="envelope-indicator">1 / 5</strong>
@@ -163,15 +431,15 @@
 
       <!-- Boletim Inicial -->
       <details class="briefing-box" open>
-        <summary>📄 Boletim de Ocorrência Inicial (Clique para expandir/recolher)</summary>
+        <summary>Boletim de Ocorrência Inicial <small>(clique para expandir/recolher)</small></summary>
         <p id="case-summary"></p>
       </details>
 
       <!-- Navegação de Abas -->
       <nav class="tabs-bar">
-        <button class="tab-btn active" data-tab="tab-envelopes">📁 Envelopes & Evidências</button>
-        <button class="tab-btn" data-tab="tab-suspects">👤 Fichas dos Suspeitos</button>
-        <button class="tab-btn tab-danger" data-tab="tab-verdict">⚖️ Emitir Mandado Final</button>
+        <button class="tab-btn active" data-tab="tab-envelopes"><svg class="ico" aria-hidden="true"><use href="#i-folder" /></svg>Envelopes &amp; Evidências</button>
+        <button class="tab-btn" data-tab="tab-suspects"><svg class="ico" aria-hidden="true"><use href="#i-users" /></svg>Fichas dos Suspeitos</button>
+        <button class="tab-btn tab-danger" data-tab="tab-verdict"><svg class="ico" aria-hidden="true"><use href="#i-scale" /></svg>Emitir Mandado Final</button>
       </nav>
 
       <div class="game-grid">
@@ -253,28 +521,28 @@
         </div>
 
         <div class="report-section">
-          <h3>🎯 O Verdadeiro Culpado e a Motivação</h3>
+          <h3>O Verdadeiro Culpado e a Motivação</h3>
           <p><strong id="report-culprit-name"></strong></p>
           <p id="report-motivation"></p>
         </div>
 
         <div class="report-section">
-          <h3>🔍 Dinâmica Completa do Crime</h3>
+          <h3>Dinâmica Completa do Crime</h3>
           <p id="report-dynamics"></p>
         </div>
 
         <div class="report-section">
-          <h3>📌 Provas Decisivas Ignoradas ou Confirmadas</h3>
+          <h3>Provas Decisivas Ignoradas ou Confirmadas</h3>
           <ul id="report-key-clues" class="clues-list"></ul>
         </div>
 
         <div class="report-section">
-          <h3>⚖️ Situação dos Demais Suspeitos (Inocentes)</h3>
+          <h3>Situação dos Demais Suspeitos (Inocentes)</h3>
           <div id="report-innocents" class="innocents-list"></div>
         </div>
 
         <div class="report-section">
-          <h3>📊 Desempenho dos Agentes</h3>
+          <h3>Desempenho dos Agentes</h3>
           <div id="report-scoreboard" class="scoreboard"></div>
         </div>
 
@@ -284,6 +552,12 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span class="logo-box logo-box-sm">AJR</span>
+    <span>Central de Investigação AJR · Divisão Criminal</span>
+    <span>Todos os casos, nomes e eventos são fictícios.</span>
+  </footer>
 
   <script type="module" src="/js/lobby.js"></script>
 </body>
