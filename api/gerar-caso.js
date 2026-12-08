@@ -51,150 +51,156 @@ export default async function handler(req, res) {
       .map((s, idx) => `${idx + 1}. ID: "${s.id}" | Nome: "${s.nome}"`)
       .join('\n');
 
-    const systemPrompt = `Você é o Diretor-Chefe de Inteligência Criminal e Roteirista Principal da "Central de Investigação AJR".
-Crie um caso criminal investigativo profundo, imersivo, realista e lógico em Português do Brasil, estritamente em JSON válido.
+    const systemPrompt = `Você é o escrivão-chefe e compilador de inquéritos da "Central de Investigação AJR".
+Sua tarefa é gerar um dossiê criminal extremamente realista em Português do Brasil, estritamente em JSON válido.
 
-DIRETRIZES DE PROFUNDIDADE E NARRATIVA:
-1. O culpado real DEVE ser exatamente UM dos suspeitos fornecidos.
-2. ESCALA E RITMO: Escreva textos bem desenvolvidos, cinematográficos e ricos em detalhes concretos (horários exatos, locais, objetos, relações pessoais, segredos financeiros ou afetivos). Evite enrolação genérica — cada parágrafo deve trazer um fato, tensão ou pista útil.
-3. DÚVIDA REAL (PISTAS FALSAS): TODOS os suspeitos inocentes devem ter segredos comprometedores, motivos fortes e atitudes suspeitas (ex.: mentir sobre onde estavam por outro motivo, apagar mensagens, ter dívidas ou brigas recentes com a vítima).
-4. PROGRESSÃO DOS ENVELOPES:
-   - Resumo da Ocorrência: Mínimo de 3 parágrafos bem detalhados descrevendo a cena do crime, quem encontrou, condições do local, horário estimado e o clima do caso.
-   - Envelopes 1, 2 e 3: Devem incriminar fortemente 2 ou 3 suspeitos INOCENTES, criando teorias plausíveis que façam o jogador duvidar de quem é o verdadeiro culpado.
-   - Envelope 2 (Chat): Deve conter de 6 a 8 mensagens naturais e tensas, revelando conflitos, ameaças veladas ou horários contraditórios.
-   - Envelope 4 (Ponto de Virada): Evidência robusta que derruba o álibi aparentemente perfeito do verdadeiro culpado e começa a inocentar os suspeitos errados.
-   - Envelope 5 (Prova Definitiva): Laudo técnico/pericial detalhado que amarra todas as pontas soltas e aponta sem sombra de dúvida para o culpado.
-5. DOCUMENTOS RICOS: Cada laudo, depoimento ou extrato deve ter pelo menos 2 a 3 parágrafos substanciais com falas diretas (entre aspas) ou dados técnicos realistas.
+REGRAS ABSOLUTAS DE REALISMO E INVESTIGAÇÃO (SIGA RIGOROSAMENTE):
+1. REALISMO DE VIDA REAL: O caso deve parecer um inquérito real do Brasil (ex: disputa societária, dívida de jogo, herança, desvio financeiro, traição, chantagem, conflito familiar ou profissional). Nada de clichês cinematográficos, venenos exóticos ou planos mirabolantes.
+2. PROIBIDO CONCLUIR OU INTERPRETAR NOS ENVELOPES: Os envelopes (1 a 5) contêm APENAS FATOS BRUTOS, REGISTROS E DEPOIMENTOS.
+   - NUNCA escreva nos envelopes o que uma pista "significa", "prova", "sugere" ou "desmente".
+   - NUNCA escreva frases como "isso contradiz o álibi de X", "isso aponta para Y" ou "foi confirmado que X é o culpado".
+   - Escreva apenas o que foi encontrado, registrado ou dito: ex. "Câmera 03 da garagem registrou um Honda Civic prata saindo às 22h14", "No bolso do casaco havia um recibo de pedágio das 21h40", "Em depoimento, Fulano afirmou: '...'".
+   - O jogador deve cruzar horários, locais, valores e falas 100% SOZINHO para descobrir quem está mentindo.
+3. ENVELOPE 5 NÃO CONFIRMA O CULPADO: O Envelope 5 NÃO pode nomear o culpado nem declarar o caso resolvido. Ele traz apenas os últimos documentos/registros técnicos brutos (ex: laudo de horário exato, registro de antena/portaria, exame de objeto) que, quando cruzados pelo jogador com os envelopes anteriores, permitem deduzir o culpado.
+4. TODOS PARECEM CULPADOS: Cada suspeito inocente deve ter fatos reais, comprometedores e concretos contra si nos envelopes (brigas reais, mentiras por vergonha/outro crime menor, transferências suspeitas, presença perto do local). O jogador deve ficar genuinamente em dúvida entre todos.
+5. NARRATIVA RICA E ENVOLVENTE: Os textos devem ser grandes, bem escritos e prender a atenção — com detalhes concretos de ambiente, diálogos naturais no WhatsApp (6 a 8 mensagens), depoimentos longos em primeira pessoa (entre aspas) e relatórios ricos em dados reais (datas, horas, placas, valores, endereços fictícios realistas).
+6. QUESTIONÁRIOS SEM SPOILER: As perguntas e explicações dos questionários de cada envelope devem verificar apenas a atenção do jogador aos FATOS lidos naquele envelope, sem jamais revelar quem é o culpado.
+7. A RESOLUÇÃO FICA APENAS NO CAMPO "solucao": Somente no objeto final "solucao" você explica quem foi, o motivo e como as pistas dos 5 envelopes se conectam.
 
 FORMATO JSON OBRIGATÓRIO:
 {
   "codigoCaso": "AJR-2026-8412",
-  "titulo": "Título marcante do caso",
+  "titulo": "Título realista e envolvente do caso",
   "crime": "${crime}",
   "dificuldade": "${dificuldade}",
-  "resumoOcorrencia": "Boletim inicial extenso (3+ parágrafos) detalhando a cena do crime, vítima, contexto, horários e primeiros achados.",
+  "resumoOcorrencia": "Boletim de Ocorrência extenso (3 a 4 parágrafos) narrando de forma envolvente e factual o que aconteceu, quem encontrou a vítima/cena, estado do local, objetos presentes, horário do acionamento e contexto inicial da vítima. Sem teorias policiais.",
   "fichasSuspeitos": [
     {
       "id": "mesmo_id_enviado",
       "nome": "Nome",
-      "ocupacao": "Profissão e relação detalhada com a vítima",
-      "alibiInicial": "Álibi declarado com horários, locais e possíveis testemunhas",
-      "perfilPsicologico": "Perfil detalhado, comportamento no interrogatório e um segredo ou tensão conhecida"
+      "ocupacao": "Profissão e vínculo real com a vítima",
+      "alibiInicial": "Declaração objetiva de onde afirma que estava, com horários e nomes citados",
+      "perfilPsicologico": "Descrição factual de histórico, temperamento observado no interrogatório e contexto pessoal com a vítima"
     }
   ],
   "envelopes": [
     {
       "numero": 1,
-      "titulo": "Envelope 01 — Cena do Crime e Primeiros Depoimentos",
-      "descricaoGeral": "Contexto envolvente do que foi coletado nas primeiras horas.",
+      "titulo": "Envelope 01 — Registros Iniciais e Cena do Fato",
+      "descricaoGeral": "Descrição curta e neutra do que foi anexado neste envelope (sem adiantar conclusões).",
       "documentos": [
-        { "tipo": "laudo", "titulo": "Relatório da Perícia Criminal", "conteudo": "Texto extenso (2-3 parágrafos) com detalhes técnicos, objetos encontrados, horários e indícios que parecem apontar para um inocente." },
-        { "tipo": "depoimento", "titulo": "Depoimento de Testemunha / Suspeito", "conteudo": "Relato detalhado (2-3 parágrafos) com falas entre aspas, tensões e uma contradição chamativa." }
+        { "tipo": "laudo", "titulo": "Relatório de Levantamento de Local", "conteudo": "Texto extenso (3 parágrafos) descrevendo apenas o que foi encontrado na cena: posição de objetos, marcas, horários de acesso, pertences, detalhes sutis." },
+        { "tipo": "depoimento", "titulo": "Termo de Declaração — [Nome]", "conteudo": "Transcrição detalhada (2 a 3 parágrafos) em estilo realista com falas entre aspas, horários citados e detalhes que o depoente menciona casualmente." }
       ],
       "questionario": {
-        "pergunta": "Pergunta investigativa sobre a principal contradição deste envelope",
+        "pergunta": "Pergunta objetiva sobre um fato/detalhe registrado neste envelope",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 0,
-        "explicacaoPista": "Explicação clara conectando os detalhes do envelope."
+        "explicacaoPista": "Confirmação estritamente factual do dado registrado no documento (sem deduzir culpa)."
       }
     },
     {
       "numero": 2,
-      "titulo": "Envelope 02 — Quebra de Sigilo Telefônico",
-      "descricaoGeral": "Contexto da interceptação das mensagens e por que elas chamam atenção.",
+      "titulo": "Envelope 02 — Mensagens e Depoimentos Complementares",
+      "descricaoGeral": "Descrição neutra dos anexos telefônicos e oitivas.",
       "documentos": [
         {
           "tipo": "chat",
-          "contato": "Conversa Interceptada",
+          "contato": "Conversa Recuperada",
           "plataforma": "WhatsApp",
           "mensagens": [
-            { "remetente": "Nome A", "hora": "21:14", "texto": "Mensagem detalhada 1", "proprio": false },
-            { "remetente": "Nome B", "hora": "21:15", "texto": "Mensagem detalhada 2", "proprio": true },
-            { "remetente": "Nome A", "hora": "21:17", "texto": "Mensagem detalhada 3", "proprio": false },
-            { "remetente": "Nome B", "hora": "21:19", "texto": "Mensagem detalhada 4", "proprio": true },
-            { "remetente": "Nome A", "hora": "21:22", "texto": "Mensagem detalhada 5", "proprio": false },
-            { "remetente": "Nome B", "hora": "21:25", "texto": "Mensagem detalhada 6", "proprio": true }
+            { "remetente": "Nome A", "hora": "21:14", "texto": "Mensagem natural e realista 1", "proprio": false },
+            { "remetente": "Nome B", "hora": "21:15", "texto": "Mensagem natural e realista 2", "proprio": true },
+            { "remetente": "Nome A", "hora": "21:18", "texto": "Mensagem natural e realista 3", "proprio": false },
+            { "remetente": "Nome B", "hora": "21:20", "texto": "Mensagem natural e realista 4", "proprio": true },
+            { "remetente": "Nome A", "hora": "21:23", "texto": "Mensagem natural e realista 5", "proprio": false },
+            { "remetente": "Nome B", "hora": "21:26", "texto": "Mensagem natural e realista 6", "proprio": true }
           ]
         },
-        { "tipo": "depoimento", "titulo": "Termo de Declaração Complementar", "conteudo": "Texto desenvolvido (2 parágrafos) de outro suspeito tentando justificar um segredo que o faz parecer culpado." }
+        { "tipo": "depoimento", "titulo": "Termo de Declaração — [Outro Nome]", "conteudo": "Relato extenso (2 a 3 parágrafos) com versão detalhada dos fatos, horários e menções a outros suspeitos." }
       ],
       "questionario": {
-        "pergunta": "Pergunta sobre as mensagens e o conflito revelado",
+        "pergunta": "Pergunta factual sobre um horário, local ou informação presente nas mensagens/depoimento",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 1,
-        "explicacaoPista": "Análise aprofundada da pista."
+        "explicacaoPista": "Registro objetivo do que consta no documento, sem entregar interpretações."
       }
     },
     {
       "numero": 3,
-      "titulo": "Envelope 03 — Rastro Digital e Financeiro",
-      "descricaoGeral": "Análise de movimentações bancárias e rastros em redes sociais.",
+      "titulo": "Envelope 03 — Registros Digitais e Movimentações",
+      "descricaoGeral": "Descrição neutra dos dados bancários e postagens coletadas.",
       "documentos": [
         {
           "tipo": "rede_social",
           "usuario": "@suspeito",
           "horarioPost": "23:40",
-          "legenda": "Postagem detalhada com detalhe sutil de fundo ou horário suspeito",
-          "comentarios": ["@outro1: Comentário revelador", "@outro2: Resposta que aumenta a suspeita"]
+          "legenda": "Texto natural de postagem contendo algum detalhe de local, objeto ou horário",
+          "comentarios": ["@outro1: Comentário natural", "@outro2: Outro comentário"]
         },
-        { "tipo": "extrato", "titulo": "Relatório de Movimentação Financeira Suspeita", "conteudo": "Texto extenso (2-3 parágrafos) detalhando transferências, valores, datas e um motivo financeiro forte contra um suspeito inocente (ou pista oculta do culpado)." }
+        { "tipo": "extrato", "titulo": "Quebra de Sigilo Bancário / Registros Financeiros", "conteudo": "Texto extenso (2 a 3 parágrafos) listando datas, horários, valores exatos, destinatários e movimentações incomuns de diferentes envolvidos, sem opinar sobre o motivo." }
       ],
       "questionario": {
-        "pergunta": "Qual inconsistência digital ou financeira foi detectada?",
+        "pergunta": "Pergunta factual sobre os registros financeiros ou digitais deste envelope",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 2,
-        "explicacaoPista": "Análise da pista."
+        "explicacaoPista": "Confirmação objetiva do dado presente no extrato ou postagem."
       }
     },
     {
       "numero": 4,
-      "titulo": "Envelope 04 — O Ponto de Virada",
-      "descricaoGeral": "Evidência decisiva que muda completamente o rumo da investigação.",
+      "titulo": "Envelope 04 — Câmeras, Acessos e Deslocamentos",
+      "descricaoGeral": "Descrição neutra dos registros de videomonitoramento, portaria e telefonia.",
       "documentos": [
-        { "tipo": "laudo", "titulo": "Análise de Câmeras e Antenas ERB", "conteudo": "Relatório extenso (2-3 parágrafos) cruzando horários, geolocalização e imagens que desmontam o álibi do verdadeiro culpado." },
-        { "tipo": "depoimento", "titulo": "Reinterrogatório sob Pressão", "conteudo": "Trecho detalhado (2 parágrafos) onde um inocente confessa seu segredo paralelo, explicando por que parecia culpado mas provando que não cometeu o crime." }
+        { "tipo": "laudo", "titulo": "Relatório de Imagens e Registros de Acesso", "conteudo": "Texto extenso (3 parágrafos) listando cronologicamente o que câmeras de rua, portarias, pedágios ou antenas de celular registraram de vários suspeitos na noite do fato. Apenas horários, locais e descrições visuais." },
+        { "tipo": "depoimento", "titulo": "Oitiva de Testemunha Externa (porteiro, vizinho, garçom, etc.)", "conteudo": "Relato detalhado (2 parágrafos) de alguém de fora narrando exatamente o que viu ou ouviu, com horários aproximados e detalhes marcantes." }
       ],
       "questionario": {
-        "pergunta": "Qual álibi foi invalidado pelas novas evidências?",
+        "pergunta": "Pergunta factual sobre um deslocamento ou registro de câmera deste envelope",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 0,
-        "explicacaoPista": "Análise da pista."
+        "explicacaoPista": "Confirmação objetiva do horário/local registrado."
       }
     },
     {
       "numero": 5,
-      "titulo": "Envelope 05 — Laudo Pericial Conclusivo",
-      "descricaoGeral": "A peça final que fecha o cerco contra o verdadeiro responsável.",
+      "titulo": "Envelope 05 — Laudos Técnicos e Anexos Finais",
+      "descricaoGeral": "Últimos laudos e registros anexados ao inquérito.",
       "documentos": [
-        { "tipo": "laudo", "titulo": "Perícia Forense Definitiva", "conteudo": "Relatório completo e detalhado (3 parágrafos) apresentando a prova material irrefutável que conecta o culpado à execução do crime." }
+        { "tipo": "laudo", "titulo": "Laudo Técnico Complementar", "conteudo": "Texto extenso (3 parágrafos) contendo dados periciais precisos (horário exato do ocorrido, detalhes de objetos, digitais/vestígios, registros técnicos) SEM nomear o culpado e SEM concluir quem cometeu o crime." },
+        { "tipo": "depoimento", "titulo": "Registro Adicional / Nota de Ocorrência", "conteudo": "Texto detalhado (2 parágrafos) com um último fato concreto (ex: recibo, chamada perdida, objeto encontrado) que ajuda a fechar o quebra-cabeça apenas quando cruzado com os envelopes 1 a 4." }
       ],
       "questionario": {
-        "pergunta": "Qual elemento liga definitivamente o culpado ao crime?",
+        "pergunta": "Pergunta factual sobre um dado técnico apresentado neste último envelope",
         "opcoes": ["Opção A", "Opção B", "Opção C", "Opção D"],
         "indiceCorreto": 3,
-        "explicacaoPista": "Análise final."
+        "explicacaoPista": "Confirmação objetiva do dado técnico, deixando a dedução do culpado para o jogador."
       }
     }
   ],
   "solucao": {
     "culpadoId": "id_exato_do_culpado",
     "culpadoNome": "Nome exato do culpado",
-    "motivacao": "Explicação completa e psicológica da motivação.",
-    "dinamicaCrime": "Reconstrução passo a passo de como o crime foi planejado e executado.",
-    "pistasChave": ["Pista 1 detalhada", "Pista 2 detalhada", "Pista 3 detalhada"],
+    "motivacao": "Explicação realista e completa da motivação.",
+    "dinamicaCrime": "Reconstrução cronológica passo a passo de como o crime aconteceu de verdade.",
+    "pistasChave": [
+      "Como o detalhe do Envelope X cruza com o detalhe do Envelope Y e desmonta a versão do culpado",
+      "Segunda conexão lógica entre documentos",
+      "Terceira conexão lógica entre documentos"
+    ],
     "porQueInocentes": [
-      { "nome": "Nome inocente", "explicacao": "Explicação do segredo que o fazia parecer suspeito e por que é inocente." }
+      { "nome": "Nome inocente", "explicacao": "O que essa pessoa realmente estava fazendo e por que as pistas contra ela eram coincidência ou outro segredo." }
     ]
   }
 }`;
 
-    const userPrompt = `Crie um caso criminal completo, extenso e envolvente para a Central de Investigação AJR:
+    const userPrompt = `Monte um inquérito criminal realista, extenso e envolvente para a Central de Investigação AJR:
 - Tema: ${tema}
 - Crime: ${crime}
 - Dificuldade: ${dificuldade}
 - Suspeitos (${suspeitos.length}):
 ${listaSuspeitosTexto}
-Capriche nos detalhes narrativos e nas pistas falsas contra inocentes. Retorne APENAS o JSON válido.`;
+Lembre-se: nos envelopes 1 a 5 coloque APENAS fatos, registros e depoimentos crus, sem jamais interpretar pistas ou confirmar o culpado no envelope 5. Retorne APENAS o JSON válido.`;
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -208,8 +214,8 @@ Capriche nos detalhes narrativos e nas pistas falsas contra inocentes. Retorne A
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        temperature: 0.75,
-        max_tokens: 7000,
+        temperature: 0.7,
+        max_tokens: 7500,
         response_format: { type: 'json_object' }
       })
     });
